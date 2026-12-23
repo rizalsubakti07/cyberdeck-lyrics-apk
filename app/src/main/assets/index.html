@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CYBERDECK // Digital Code Lyrics v4.2 FAST</title>
+<style>
+  :root {
+    --core: #ffe830;
+    --accent: #00f2ff;
+    --bg: #05070e;
+    --panel: #0b101d;
+    --input: #111829;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: #e8f6ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow: hidden;
+  }
+  .screen { display: none; width: 100%; height: 100%; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  #homeScreen {
+    padding: 10px; gap: 8px; overflow-y: auto;
+    border: 2px solid var(--accent);
+  }
+  .card {
+    background: var(--panel); border: 1px solid #1e2d47;
+    border-radius: 10px; padding: 10px;
+  }
+  .hdr { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 15px; font-weight: 800; color: var(--core); letter-spacing: 0.6px; }
+  .badge { font-size: 11px; color: var(--accent); font-weight: 700; }
+  .lbl { font-size: 10px; color: #8ba8bf; margin-bottom: 6px; display: block; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { flex: 1; }
+  input[type="text"] {
+    width: 100%; background: var(--input); color: #eef8ff;
+    border: 1px solid #283b5c; border-radius: 8px;
+    padding: 10px; font-family: inherit; font-size: 13px; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  button {
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 8px;
+    padding: 9px 8px; font-family: inherit; font-size: 11px; font-weight: 800;
+    color: #eef8ff; background: #162136; cursor: pointer;
+  }
+  button:active { transform: scale(0.97); }
+  .btn-yt { background: #b81422; border-color: #ff6b7a; }
+  .btn-primary { background: #d9264e; border-color: #ff9ab0; font-size: 13px; padding: 12px; }
+  .btn-cyan { background: #0e3d52; border-color: var(--accent); color: #8af7ff; }
+  .btn-bg-on { background: #0f4732; border-color: #48ff9b; color: #b8ffd6; }
+  .list {
+    max-height: 170px; overflow-y: auto; background: #070b14;
+    border: 1px solid #1e2d47; border-radius: 8px; padding: 4px;
+  }
+  .item {
+    padding: 9px 8px; border-radius: 6px; font-size: 12px;
+    border-bottom: 1px solid #121b2e; color: #dceeff; cursor: pointer;
+  }
+  .item.sel { background: rgba(255,42,85,0.35); border-color: var(--core); color: #fff; }
+  .slider-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; }
+  .slider-row span { min-width: 96px; color: var(--accent); font-weight: 700; }
+  input[type="range"] { flex: 1; accent-color: var(--core); height: 22px; }
+  #statusLog { font-size: 11px; color: var(--accent); min-height: 16px; }
+
+  #playerScreen { position: relative; background: #05070e; }
+  #cyberCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #ytHost {
+    position: fixed; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; bottom: 0; right: 0;
+  }
+  .hud-top {
+    position: relative; z-index: 4; display: flex; gap: 6px; padding: 8px;
+    background: linear-gradient(180deg, rgba(5,7,14,0.88), rgba(5,7,14,0));
+    align-items: center;
+  }
+  .hud-top button { padding: 7px 10px; font-size: 11px; }
+  .track-meta {
+    flex: 1; font-size: 11px; color: var(--core); font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+  }
+  .hud-bottom {
+    position: relative; z-index: 4; margin-top: auto; padding: 8px 10px 10px;
+    background: linear-gradient(0deg, rgba(5,7,14,0.95) 75%, rgba(5,7,14,0));
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #cleanSubtitle {
+    text-align: center; font-size: 14px; font-weight: 800; color: #fff;
+    text-shadow: 0 2px 8px #000; min-height: 20px; padding: 0 6px;
+  }
+  .ctrl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ctrl-grid button { padding: 9px 4px; font-size: 11px; background: rgba(16,23,38,0.88); border-color: var(--accent); }
+
+  #quickModal {
+    position: fixed; inset: 0; z-index: 20; background: rgba(4,6,12,0.88);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  #quickModal.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 440px; background: var(--panel);
+    border: 2px solid var(--accent); border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div id="homeScreen" class="screen active">
+  <div class="card hdr">
+    <div class="brand">// CYBERDECK v4.2 FAST</div>
+    <div class="badge" id="envBadge">● BG-PLAY READY</div>
+  </div>
+
+  <div class="card">
+    <span class="lbl">&gt; CARI LAGU YOUTUBE / TEMPEL LINK / BUKA YT (1-KETUK INSTAN):</span>
+    <input id="queryInput" type="text" value="Arctic Monkeys Do I Wanna Know" placeholder="Ketik judul lagu atau tempel link YouTube..." />
+    <div class="row" style="margin-top:8px;">
+      <button class="btn-cyan" onclick="doSearch(false)">CARI DAFTAR</button>
+      <button class="btn-primary" style="padding:9px 8px;font-size:11px;" onclick="doSearch(true)">PUTAR #1</button>
+      <button class="btn-yt" onclick="openYouTube1Click()">▶ BUKA YT</button>
+    </div>
+    <div class="row" style="margin-top:6px;">
+      <button onclick="document.getElementById('mp3Picker').click()">MP3 LOKAL HP</button>
+      <button id="btnBgPlayHome" class="btn-bg-on" onclick="toggleBgPlay()">BG PLAY: ON</button>
+      <input id="mp3Picker" type="file" accept="audio/*" style="display:none" onchange="handleLocalAudio(this)" />
+    </div>
+  </div>
+
+  <div class="card" style="flex:1; display:flex; flex-direction:column;">
+    <span class="lbl">&gt; HASIL PENCARIAN YOUTUBE (KETUK UNTUK PUTAR):</span>
+    <div id="resultList" class="list" style="flex:1;"></div>
+  </div>
+
+  <div class="card">
+    <span class="lbl">&gt; TEMA CYBERPUNK, WARNA CUSTOM &amp; FOTO WALLPAPER:</span>
+    <div class="row">
+      <button id="btnThemeHome" onclick="cycleTheme()">TEMA: EDGERUNNER</button>
+      <button onclick="document.getElementById('colorPicker').click()">WARNA RGB</button>
+      <input id="colorPicker" type="color" value="#ffe830" style="display:none" onchange="applyCustomHex(this.value)" />
+      <button class="btn-cyan" onclick="document.getElementById('bgPicker').click()">FOTO BG</button>
+      <button onclick="clearBg()">HAPUS BG</button>
+      <input id="bgPicker" type="file" accept="image/*" style="display:none" onchange="handleBgPhoto(this)" />
+    </div>
+    <div class="slider-row">
+      <span id="lblBrightHome">CERAH BG 45%</span>
+      <input id="slBrightHome" type="range" min="5" max="100" value="45" oninput="setBrightness(this.value)" />
+    </div>
+    <div class="slider-row">
+      <span id="lblVolHome">VOLUME 85%</span>
+      <input id="slVolHome" type="range" min="0" max="100" value="85" oninput="setVolume(this.value)" />
+    </div>
+  </div>
+
+  <div id="statusLog">&gt; [SYS] SIAP [TURBO]. Ketuk lagu di YT langsung putar tanpa tunggu lama.</div>
+  <button class="btn-primary" onclick="playSelectedOrQuery()">[ ▶ MULAI PUTAR LIRIK DIGITAL ]</button>
+</div>
+
+<div id="playerScreen" class="screen">
+  <canvas id="cyberCanvas"></canvas>
+
+  <div class="hud-top">
+    <button class="btn-cyan" onclick="goHome()">◄ HOME</button>
+    <button onclick="openQuickPick()">♫ PILIH</button>
+    <div class="track-meta" id="playerTitle">CYBERDECK</div>
+    <button id="btnBgPlayTop" class="btn-bg-on" onclick="toggleBgPlay()">BG:ON</button>
+    <button class="btn-yt" onclick="openYouTube1Click()">▶ YT</button>
+  </div>
+
+  <div class="hud-bottom">
+    <div id="cleanSubtitle">&gt; ...</div>
+    <div class="slider-row" style="margin-top:0;">
+      <span id="lblTime" style="min-width:80px;">00:00/00:00</span>
+      <input id="slProgress" type="range" min="0" max="100" value="0" oninput="seekPercent(this.value)" />
+    </div>
+    <div class="slider-row" style="margin-top:0;">
+      <span id="lblBrightPlay">CERAH 45%</span>
+      <input id="slBrightPlay" type="range" min="5" max="100" value="45" oninput="setBrightness(this.value)" />
+      <span id="lblVolPlay" style="min-width:68px;">VOL 85%</span>
+      <input id="slVolPlay" type="range" min="0" max="100" value="85" oninput="setVolume(this.value)" />
+    </div>
+    <div class="ctrl-grid">
+      <button onclick="seekDelta(-5)">-5s</button>
+      <button id="btnPlayPause" class="btn-primary" style="padding:9px 4px;font-size:11px;" onclick="togglePlay()">PAUSE</button>
+      <button onclick="seekDelta(5)">+5s</button>
+      <button onclick="seekTo(0)">ULANG</button>
+      <button onclick="shiftSync(-0.5)">SYNC -</button>
+      <button onclick="shiftSync(0.5)">SYNC +</button>
+      <button id="btnThemePlay" onclick="cycleTheme()">TEMA</button>
+      <button id="btnModePlay" onclick="toggleReadMode()">JELAS</button>
+    </div>
+  </div>
+</div>
+
+<div id="quickModal">
+  <div class="modal-box">
+    <div class="hdr">
+      <div class="brand">// PILIH LAGU LAIN</div>
+      <button onclick="closeQuickPick()">✕</button>
+    </div>
+    <input id="quickInput" type="text" placeholder="Cari judul di YouTube atau tempel link..." />
+    <div class="row">
+      <button class="btn-cyan" onclick="doQuickSearch(false)">CARI YT</button>
+      <button class="btn-primary" style="padding:9px 6px;font-size:11px;" onclick="doQuickSearch(true)">PUTAR #1</button>
+      <button class="btn-yt" onclick="closeQuickPick(); openYouTube1Click();">▶ BUKA YT</button>
+    </div>
+    <div id="quickList" class="list"></div>
+  </div>
+</div>
+
+<div id="ytHost"><div id="ytPlayer"></div></div>
+<audio id="localAudio" style="display:none;"></audio>
+
+<script>
+try {
+  Object.defineProperty(document, "hidden", { get: () => false, configurable: true });
+  Object.defineProperty(document, "visibilityState", { get: () => "visible", configurable: true });
+  document.addEventListener("visibilitychange", (e) => { e.stopImmediatePropagation(); }, true);
+} catch(e) {}
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const PRESETS = [
+  { name: "EDGERUNNER", core: [255,232,48], accent: [0,242,255] },
+  { name: "HK_NEON",    core: [255,82,110], accent: [0,235,255] },
+  { name: "MATRIX",     core: [72,255,138], accent: [0,225,165] },
+  { name: "NETRUNNER",  core: [45,238,255], accent: [255,55,160] },
+  { name: "SYNTH",      core: [205,110,255], accent: [255,198,55] }
+];
+const CODE_POOL = "0101010189ABCDEF";
+const HEX_POOL  = "0123456789ABCDEF";
+
+const elHomeScreen   = document.getElementById("homeScreen");
+const elPlayerScreen = document.getElementById("playerScreen");
+const elPlayerTitle  = document.getElementById("playerTitle");
+const elSubtitle     = document.getElementById("cleanSubtitle");
+const elTime         = document.getElementById("lblTime");
+const elProgress     = document.getElementById("slProgress");
+const elPlayBtn      = document.getElementById("btnPlayPause");
+const elLocalAudio   = document.getElementById("localAudio");
+const elStatusLog    = document.getElementById("statusLog");
+
+let state = {
+  themeIdx: 0,
+  customCore: null,
+  customAccent: null,
+  brightness: 0.45,
+  volume: 0.85,
+  clarity: true,
+  bgPlay: true,
+  screenOn: true,
+  userWantedPlay: false,
+  bgImg: null,
+  bgDataUrl: "",
+  mode: "yt",
+  activeTrackId: "",
+  ytReady: false,
+  ytPlayer: null,
+  pendingVideoId: null,
+  playing: false,
+  title: "CYBERDECK",
+  lyrics: [[0, "CYBERDECK READY"]],
+  syncOffset: 0,
+  curIdx: -1,
+  changeTime: 0,
+  searchResults: [],
+  selectedIdx: 0,
+  pendingInstantPlay: false,
+  pendingTargetList: "home"
+};
+
+const canvas = document.getElementById("cyberCanvas");
+const ctx = canvas.getContext("2d", { alpha: false });
+const maskCanvas = document.createElement("canvas");
+const maskCtx = maskCanvas.getContext("2d");
+const bgCacheCanvas = document.createElement("canvas");
+const bgCacheCtx = bgCacheCanvas.getContext("2d", { alpha: false });
+let bgCacheDirty = true;
+
+try {
+  const saved = JSON.parse(localStorage.getItem("cyberdeck_v4") || "{}");
+  if (typeof saved.themeIdx === "number") state.themeIdx = saved.themeIdx;
+  if (saved.customCore) state.customCore = saved.customCore;
+  if (saved.customAccent) state.customAccent = saved.customAccent;
+  if (typeof saved.brightness === "number") state.brightness = saved.brightness;
+  if (typeof saved.volume === "number") state.volume = saved.volume;
+  if (typeof saved.clarity === "boolean") state.clarity = saved.clarity;
+  if (typeof saved.bgPlay === "boolean") state.bgPlay = saved.bgPlay;
+  if (saved.bgDataUrl) loadBgFromDataUrl(saved.bgDataUrl, false);
+} catch(e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem("cyberdeck_v4", JSON.stringify({
+      themeIdx: state.themeIdx,
+      customCore: state.customCore,
+      customAccent: state.customAccent,
+      brightness: state.brightness,
+      volume: state.volume,
+      clarity: state.clarity,
+      bgPlay: state.bgPlay,
+      bgDataUrl: state.bgDataUrl.length < 1800000 ? state.bgDataUrl : ""
+    }));
+  } catch(e) {}
+}
+
+function syncNativePlaybackState() {
+  if (window.AndroidBridge && AndroidBridge.setPlaybackState) {
+    try {
+      AndroidBridge.setPlaybackState(Boolean(state.userWantedPlay), state.title || "CyberDeck Lyrics", Boolean(state.bgPlay));
+    } catch(e) {}
+  }
+  if ("mediaSession" in navigator) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: state.title || "CyberDeck Lyrics",
+        artist: "CyberDeck Digital Code Lyrics"
+      });
+      navigator.mediaSession.playbackState = state.playing ? "playing" : "paused";
+      navigator.mediaSession.setActionHandler("play", () => { if (!state.playing) togglePlay(); });
+      navigator.mediaSession.setActionHandler("pause", () => { if (state.playing) togglePlay(); });
+      navigator.mediaSession.setActionHandler("seekbackward", () => seekDelta(-5));
+      navigator.mediaSession.setActionHandler("seekforward", () => seekDelta(5));
+    } catch(e) {}
+  }
+}
+
+function rgbStr(arr, a=1) { return `rgba(${arr[0]},${arr[1]},${arr[2]},${a})`; }
+function getTheme() {
+  if (state.themeIdx === 5 && state.customCore) {
+    return { name: "CUSTOM", core: state.customCore, accent: state.customAccent || [0,242,255] };
+  }
+  return PRESETS[state.themeIdx % PRESETS.length];
+}
+function applyThemeCSS() {
+  const th = getTheme();
+  document.documentElement.style.setProperty("--core", rgbStr(th.core));
+  document.documentElement.style.setProperty("--accent", rgbStr(th.accent));
+  document.getElementById("btnThemeHome").textContent = "TEMA: " + th.name;
+  document.getElementById("btnThemePlay").textContent = th.name.slice(0,8);
+  document.getElementById("btnModePlay").textContent = state.clarity ? "JELAS" : "MURNI";
+
+  const bgHome = document.getElementById("btnBgPlayHome");
+  const bgTop = document.getElementById("btnBgPlayTop");
+  bgHome.textContent = state.bgPlay ? "BG PLAY: ON" : "BG PLAY: OFF";
+  bgTop.textContent = state.bgPlay ? "BG:ON" : "BG:OFF";
+  bgHome.className = state.bgPlay ? "btn-bg-on" : "";
+  bgTop.className = state.bgPlay ? "btn-bg-on" : "";
+
+  const bPct = Math.round(state.brightness * 100);
+  const vPct = Math.round(state.volume * 100);
+  document.getElementById("slBrightHome").value = bPct;
+  document.getElementById("slBrightPlay").value = bPct;
+  document.getElementById("lblBrightHome").textContent = "CERAH BG " + bPct + "%";
+  document.getElementById("lblBrightPlay").textContent = "CERAH " + bPct + "%";
+  document.getElementById("slVolHome").value = vPct;
+  document.getElementById("slVolPlay").value = vPct;
+  document.getElementById("lblVolHome").textContent = "VOLUME " + vPct + "%";
+  document.getElementById("lblVolPlay").textContent = "VOL " + vPct + "%";
+  bgCacheDirty = true;
+}
+applyThemeCSS();
+
+function toggleBgPlay() {
+  state.bgPlay = !state.bgPlay;
+  applyThemeCSS();
+  saveState();
+  syncNativePlaybackState();
+  setLog(state.bgPlay
+    ? "> [BG PLAY: ON] Lagu tetap berputar saat layar HP dimatikan."
+    : "> [BG PLAY: OFF] Lagu berhenti jika layar mati / keluar aplikasi.");
+}
+
+function setLog(msg) { elStatusLog.textContent = msg; }
+function extractYtId(txt) {
+  if (!txt) return null;
+  const m = txt.match(/(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+  return m ? m[1] : null;
+}
+
+function cycleTheme() {
+  const max = state.customCore ? 6 : 5;
+  state.themeIdx = (state.themeIdx + 1) % max;
+  applyThemeCSS(); saveState();
+}
+function applyCustomHex(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  state.customCore = [r, g, b];
+  state.customAccent = [255 - Math.floor(r*0.5), Math.min(255, g+60), Math.min(255, 255-Math.floor(b*0.3))];
+  state.themeIdx = 5;
+  applyThemeCSS(); saveState();
+}
+function setBrightness(val) {
+  state.brightness = Math.max(0.05, Math.min(1, Number(val)/100));
+  bgCacheDirty = true;
+  applyThemeCSS(); saveState();
+}
+function setVolume(val) {
+  state.volume = Math.max(0, Math.min(1, Number(val)/100));
+  applyThemeCSS(); saveState();
+  elLocalAudio.volume = state.volume;
+  if (state.ytPlayer && state.ytPlayer.setVolume) state.ytPlayer.setVolume(Math.round(state.volume * 100));
+}
+function toggleReadMode() {
+  state.clarity = !state.clarity;
+  applyThemeCSS(); saveState();
+}
+
+function loadBgFromDataUrl(dataUrl, extractColor=true) {
+  const img = new Image();
+  img.onload = () => {
+    state.bgImg = img;
+    state.bgDataUrl = dataUrl;
+    bgCacheDirty = true;
+    if (extractColor) {
+      const c = document.createElement("canvas"); c.width = 16; c.height = 16;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0, 16, 16);
+      const d = x.getImageData(0,0,16,16).data;
+      let best = [255,210,60], bestS = -1;
+      for (let i=0; i<d.length; i+=4) {
+        const mx = Math.max(d[i],d[i+1],d[i+2]), mn = Math.min(d[i],d[i+1],d[i+2]);
+        const sat = mx > 40 ? (mx - mn) / mx : 0;
+        if (sat * mx > bestS) { bestS = sat * mx; best = [Math.min(255,d[i]+35), Math.min(255,d[i+1]+35), Math.min(255,d[i+2]+35)]; }
+      }
+      state.customCore = best;
+      state.customAccent = [0, 242, 255];
+      state.themeIdx = 5;
+      applyThemeCSS();
+    }
+    saveState();
+    setLog("> [BG] Foto wallpaper galeri aktif.");
+  };
+  img.src = dataUrl;
+}
+function handleBgPhoto(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => loadBgFromDataUrl(fr.result, true);
+  fr.readAsDataURL(file);
+}
+function clearBg() {
+  state.bgImg = null; state.bgDataUrl = ""; bgCacheDirty = true; saveState();
+  setLog("> [BG] Kembali ke latar Matrix hitam murni.");
+}
+
+window.onNativeScreenState = function(isOn) {
+  state.screenOn = Boolean(isOn);
+  if (!isOn && state.bgPlay && state.userWantedPlay) {
+    [350, 950].forEach(ms => {
+      setTimeout(() => {
+        if (!state.userWantedPlay || !state.bgPlay) return;
+        if (state.mode === "yt" && state.ytPlayer && state.ytPlayer.getPlayerState) {
+          const st = state.ytPlayer.getPlayerState();
+          if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+            state.ytPlayer.playVideo();
+          }
+        } else if (state.mode === "local" && elLocalAudio.paused) {
+          elLocalAudio.play().catch(() => {});
+        }
+      }, ms);
+    });
+  }
+};
+
+window.onNativeForcePause = function() {
+  state.userWantedPlay = false;
+  state.playing = false;
+  if (state.mode === "yt" && state.ytPlayer && state.ytPlayer.pauseVideo) state.ytPlayer.pauseVideo();
+  elLocalAudio.pause();
+  elPlayBtn.textContent = "PLAY";
+  syncNativePlaybackState();
+};
+
+function onYouTubeIframeAPIReady() {
+  state.ytPlayer = new YT.Player("ytPlayer", {
+    height: "2", width: "2",
+    playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0, fs: 0, iv_load_policy: 3 },
+    events: {
+      onReady: () => {
+        state.ytReady = true;
+        state.ytPlayer.setVolume(Math.round(state.volume * 100));
+        if (state.pendingVideoId) {
+          state.ytPlayer.loadVideoById({ videoId: state.pendingVideoId, suggestedQuality: "small" });
+          state.pendingVideoId = null;
+        }
+      },
+      onStateChange: (ev) => {
+        const isPlay = (ev.data === YT.PlayerState.PLAYING);
+        state.playing = isPlay;
+        elPlayBtn.textContent = isPlay ? "PAUSE" : "PLAY";
+        if (ev.data === YT.PlayerState.ENDED) state.userWantedPlay = false;
+        syncNativePlaybackState();
+      }
+    }
+  });
+}
+
+function openYouTube1Click() {
+  const q = document.getElementById("queryInput").value.trim();
+  if (window.AndroidBridge && AndroidBridge.openYouTube) {
+    AndroidBridge.openYouTube(extractYtId(q) ? "" : q);
+  } else {
+    window.open(q ? "https://m.youtube.com/results?search_query=" + encodeURIComponent(q) : "https://m.youtube.com", "_blank");
+  }
+}
+
+window.onNativeYouTubePicked = function(videoId, titleHint) {
+  closeQuickPick();
+  startYouTubeVideo(videoId, titleHint || "");
+};
+
+window.onNativeBack = function() {
+  if (document.getElementById("quickModal").classList.contains("open")) {
+    closeQuickPick(); return true;
+  }
+  if (elPlayerScreen.classList.contains("active")) {
+    goHome(); return true;
+  }
+  return false;
+};
+
+function doSearch(instant) {
+  const raw = document.getElementById("queryInput").value.trim();
+  if (!raw) return;
+  const id = extractYtId(raw);
+  if (id) { startYouTubeVideo(id, ""); return; }
+  state.pendingInstantPlay = instant;
+  state.pendingTargetList = "home";
+  setLog("> [TURBO] Mencari di YouTube: " + raw + "...");
+  if (window.AndroidBridge && AndroidBridge.searchYouTube) {
+    AndroidBridge.searchYouTube(raw);
+  } else {
+    setLog("> [INFO] Jalankan di APK Android untuk pencarian YT langsung.");
+  }
+}
+
+function doQuickSearch(instant) {
+  const raw = document.getElementById("quickInput").value.trim();
+  if (!raw) return;
+  const id = extractYtId(raw);
+  if (id) { closeQuickPick(); startYouTubeVideo(id, ""); return; }
+  state.pendingInstantPlay = instant;
+  state.pendingTargetList = "quick";
+  if (window.AndroidBridge && AndroidBridge.searchYouTube) {
+    AndroidBridge.searchYouTube(raw);
+  }
+}
+
+window.onNativeSearchResults = function(jsonStr) {
+  let arr = [];
+  try { arr = JSON.parse(jsonStr); } catch(e) {}
+  state.searchResults = arr;
+  state.selectedIdx = 0;
+  const box = document.getElementById(state.pendingTargetList === "quick" ? "quickList" : "resultList");
+  box.innerHTML = "";
+  if (!arr.length) { setLog("> [404] Tidak ditemukan hasil."); return; }
+  arr.forEach((it, idx) => {
+    const div = document.createElement("div");
+    div.className = "item" + (idx === 0 ? " sel" : "");
+    div.textContent = "▶ " + it.title;
+    div.onclick = () => {
+      state.selectedIdx = idx;
+      closeQuickPick();
+      startYouTubeVideo(it.id, it.title);
+    };
+    box.appendChild(div);
+  });
+  setLog("> [OK] " + arr.length + " lagu siap diputar.");
+  if (state.pendingInstantPlay && arr[0]) {
+    closeQuickPick();
+    startYouTubeVideo(arr[0].id, arr[0].title);
+  }
+};
+
+function playSelectedOrQuery() {
+  const raw = document.getElementById("queryInput").value.trim();
+  const id = extractYtId(raw);
+  if (id) { startYouTubeVideo(id, ""); return; }
+  if (state.searchResults.length) {
+    const pick = state.searchResults[state.selectedIdx] || state.searchResults[0];
+    startYouTubeVideo(pick.id, pick.title);
+    return;
+  }
+  doSearch(true);
+}
+
+function startYouTubeVideo(videoId, titleHint) {
+  elLocalAudio.pause();
+  state.mode = "yt";
+  state.activeTrackId = videoId;
+  state.userWantedPlay = true;
+  state.playing = true;
+  state.title = (titleHint && !titleHint.startsWith("http")) ? titleHint : "LOADING STREAM...";
+  state.lyrics = [[0, state.title.toUpperCase()]];
+  state.curIdx = -1;
+  state.syncOffset = 0;
+  openPlayerScreen();
+  syncNativePlaybackState();
+
+  if (state.ytReady && state.ytPlayer) {
+    state.ytPlayer.loadVideoById({ videoId: videoId, suggestedQuality: "small" });
+    state.ytPlayer.setVolume(Math.round(state.volume * 100));
+  } else {
+    state.pendingVideoId = videoId;
+  }
+
+  if (window.AndroidBridge && AndroidBridge.loadTrackFast) {
+    AndroidBridge.loadTrackFast(videoId, titleHint || "");
+  } else {
+    fetchLyricsWeb(videoId, state.title);
+  }
+}
+
+window.onNativeVideoMeta = function(jsonStr) {
+  try {
+    const m = JSON.parse(jsonStr);
+    if (m.id && m.id !== state.activeTrackId) return;
+    if (m.title) {
+      state.title = m.title;
+      elPlayerTitle.textContent = m.title;
+      if (state.lyrics.length === 1 && state.lyrics[0][0] === 0) {
+        state.lyrics = [[0, m.title.toUpperCase()]];
+        state.curIdx = -1;
+      }
+      syncNativePlaybackState();
+    }
+  } catch(e) {}
+};
+
+function parseLrc(raw) {
+  const lines = [];
+  const re = /\[(\d+):(\d+(?:\.\d+)?)\](.*)/g;
+  raw.split(/\r?\n/).forEach(ln => {
+    let m;
+    while ((m = re.exec(ln)) !== null) {
+      const txt = m[3].trim();
+      if (txt) lines.push([parseInt(m[1],10)*60 + parseFloat(m[2]), txt]);
+    }
+  });
+  lines.sort((a,b) => a[0] - b[0]);
+  return lines;
+}
+
+window.onNativeLyrics = function(trackId, lrcRaw) {
+  if (trackId && state.activeTrackId && trackId !== state.activeTrackId) return;
+  const parsed = parseLrc(lrcRaw || "");
+  if (parsed.length) {
+    if (parsed[0][0] > 2) parsed.unshift([0, state.title]);
+    state.lyrics = parsed;
+    state.curIdx = -1;
+  }
+};
+
+async function fetchLyricsWeb(trackId, title) {
+  try {
+    const clean = title.replace(/[\(\[][^)\]]*(official|video|audio|lyric|mv)[^)\]]*[\)\]]/gi, "").trim();
+    const resp = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(clean));
+    const arr = await resp.json();
+    const hit = (arr || []).find(x => x.syncedLyrics);
+    if (hit) window.onNativeLyrics(trackId, hit.syncedLyrics);
+  } catch(e) {}
+}
+
+function handleLocalAudio(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (state.ytPlayer && state.ytPlayer.pauseVideo) state.ytPlayer.pauseVideo();
+  elLocalAudio.src = URL.createObjectURL(file);
+  elLocalAudio.volume = state.volume;
+  elLocalAudio.play();
+  state.mode = "local";
+  state.userWantedPlay = true;
+  state.playing = true;
+  state.title = file.name.replace(/\.[^.]+$/, "");
+  state.activeTrackId = "loc_" + state.title;
+  state.lyrics = [[0, state.title]];
+  state.curIdx = -1;
+  state.syncOffset = 0;
+  openPlayerScreen();
+  syncNativePlaybackState();
+  if (window.AndroidBridge && AndroidBridge.fetchLyrics) {
+    AndroidBridge.fetchLyrics(state.activeTrackId, state.title);
+  } else {
+    fetchLyricsWeb(state.activeTrackId, state.title);
+  }
+}
+
+elLocalAudio.addEventListener("ended", () => {
+  state.userWantedPlay = false;
+  state.playing = false;
+  elPlayBtn.textContent = "PLAY";
+  syncNativePlaybackState();
+});
+
+function openPlayerScreen() {
+  elHomeScreen.classList.remove("active");
+  elPlayerScreen.classList.add("active");
+  elPlayerTitle.textContent = state.title;
+  resizeCanvas();
+}
+function goHome() {
+  state.userWantedPlay = false;
+  state.playing = false;
+  elPlayerScreen.classList.remove("active");
+  elHomeScreen.classList.add("active");
+  if (state.mode === "yt" && state.ytPlayer && state.ytPlayer.pauseVideo) state.ytPlayer.pauseVideo();
+  if (state.mode === "local") elLocalAudio.pause();
+  syncNativePlaybackState();
+}
+function openQuickPick() {
+  document.getElementById("quickInput").value = "";
+  document.getElementById("quickModal").classList.add("open");
+  document.getElementById("quickInput").focus();
+}
+function closeQuickPick() {
+  document.getElementById("quickModal").classList.remove("open");
+}
+
+function getCurrentTime() {
+  if (state.mode === "local") return elLocalAudio.currentTime || 0;
+  if (state.ytPlayer && state.ytPlayer.getCurrentTime) return state.ytPlayer.getCurrentTime() || 0;
+  return 0;
+}
+function getDuration() {
+  if (state.mode === "local") return elLocalAudio.duration || 1;
+  if (state.ytPlayer && state.ytPlayer.getDuration) return state.ytPlayer.getDuration() || 1;
+  return 1;
+}
+function togglePlay() {
+  if (state.mode === "local") {
+    if (elLocalAudio.paused) { elLocalAudio.play(); state.playing = true; state.userWantedPlay = true; }
+    else { elLocalAudio.pause(); state.playing = false; state.userWantedPlay = false; }
+  } else if (state.ytPlayer) {
+    if (state.playing) { state.userWantedPlay = false; state.ytPlayer.pauseVideo(); }
+    else { state.userWantedPlay = true; state.ytPlayer.playVideo(); }
+  }
+  elPlayBtn.textContent = state.playing ? "PAUSE" : "PLAY";
+  syncNativePlaybackState();
+}
+function seekTo(sec) {
+  sec = Math.max(0, Math.min(getDuration(), sec));
+  if (state.mode === "local") elLocalAudio.currentTime = sec;
+  else if (state.ytPlayer && state.ytPlayer.seekTo) state.ytPlayer.seekTo(sec, true);
+}
+function seekDelta(d) { seekTo(getCurrentTime() + d); }
+function seekPercent(p) { seekTo((Number(p)/100) * getDuration()); }
+function shiftSync(d) { state.syncOffset += d; }
+function fmtTime(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
+
+let COLS = 74, ROWS = 96, CW = 6, CH = 9;
+let coreCells = [];
+let quietSet = new Set();
+let rain = [];
+let frame = 0;
+let lastRenderMs = 0;
+let lastHudMs = 0;
+
+function rebuildBgCache() {
+  const W = canvas.width, H = canvas.height;
+  bgCacheCanvas.width = W;
+  bgCacheCanvas.height = H;
+  if (state.bgImg) {
+    const sc = Math.max(W / state.bgImg.width, H / state.bgImg.height);
+    const dw = state.bgImg.width * sc, dh = state.bgImg.height * sc;
+    bgCacheCtx.drawImage(state.bgImg, (W - dw)/2, (H - dh)/2, dw, dh);
+    bgCacheCtx.fillStyle = `rgba(4,6,12,${(1 - state.brightness) * 0.94})`;
+    bgCacheCtx.fillRect(0, 0, W, H);
+  } else {
+    const bv = Math.floor(5 + state.brightness * 22);
+    bgCacheCtx.fillStyle = `rgb(${bv},${Math.floor(bv*1.15)},${Math.floor(bv*1.75)})`;
+    bgCacheCtx.fillRect(0, 0, W, H);
+  }
+  bgCacheDirty = false;
+}
+
+function resizeCanvas() {
+  const w = window.innerWidth || 390;
+  const h = window.innerHeight || 800;
+  canvas.width = w; canvas.height = h;
+  CW = Math.max(6, Math.floor(w / 62));
+  CH = Math.max(9, Math.floor(CW * 1.45));
+  COLS = Math.floor(w / CW);
+  ROWS = Math.floor(h / CH);
+  bgCacheDirty = true;
+  rain = Array.from({length: COLS}, () => [Math.random()*ROWS - ROWS, 0.25 + Math.random()*0.45, 8 + Math.floor(Math.random()*11)]);
+  if (state.curIdx >= 0 && state.lyrics[state.curIdx]) buildLyricGrid(state.lyrics[state.curIdx][1]);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function wrapLines(c2, txt, maxW) {
+  const words = txt.split(/\s+/);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const cand = cur ? cur + " " + w : w;
+    if (c2.measureText(cand).width <= maxW) cur = cand;
+    else { if (cur) lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [txt];
+}
+
+function buildLyricGrid(rawText) {
+  const text = (rawText || "").replace(/\s+/g, " ").trim().toUpperCase();
+  maskCanvas.width = canvas.width;
+  maskCanvas.height = canvas.height;
+  maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+  coreCells = [];
+  quietSet = new Set();
+  if (!text) return;
+
+  const topSafe = 74, botSafe = canvas.height - 235;
+  const maxW = canvas.width - 28;
+  const maxH = Math.max(120, botSafe - topSafe);
+
+  let chosenSize = 26, chosenLines = [text];
+  for (let sz = 68; sz >= 22; sz -= 4) {
+    maskCtx.font = `900 ${sz}px sans-serif`;
+    const lines = wrapLines(maskCtx, text, maxW);
+    const totalH = lines.length * (sz * 1.24);
+    const maxLw = Math.max(...lines.map(l => maskCtx.measureText(l).width));
+    chosenSize = sz; chosenLines = lines;
+    if (maxLw <= maxW && totalH <= maxH) break;
+  }
+
+  maskCtx.font = `900 ${chosenSize}px sans-serif`;
+  maskCtx.fillStyle = "#ffffff";
+  maskCtx.textAlign = "center";
+  maskCtx.textBaseline = "middle";
+
+  const lh = chosenSize * 1.24;
+  let y = topSafe + (maxH - chosenLines.length * lh) / 2 + lh / 2;
+  for (const ln of chosenLines) {
+    maskCtx.fillText(ln, canvas.width / 2, y);
+    y += lh;
+  }
+
+  const small = document.createElement("canvas");
+  small.width = COLS; small.height = ROWS;
+  const sctx = small.getContext("2d");
+  sctx.drawImage(maskCanvas, 0, 0, COLS, ROWS);
+  const data = sctx.getImageData(0, 0, COLS, ROWS).data;
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const a = data[(r * COLS + c) * 4 + 3];
+      if (a >= 85) {
+        coreCells.push([c, r, a]);
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            quietSet.add((r + dr) * 1000 + (c + dc));
+          }
+        }
+      }
+    }
+  }
+}
+
+function drawLoop(nowMs) {
+  requestAnimationFrame(drawLoop);
+  if (!state.screenOn) return;
+  if (!elPlayerScreen.classList.contains("active")) return;
+  if (nowMs - lastRenderMs < 32) return;
+  lastRenderMs = nowMs;
+
+  frame++;
+  const now = getCurrentTime();
+  const dur = getDuration();
+
+  if (nowMs - lastHudMs >= 250) {
+    lastHudMs = nowMs;
+    elTime.textContent = fmtTime(now) + "/" + fmtTime(dur);
+    elProgress.value = Math.min(100, Math.max(0, (now / dur) * 100));
+  }
+
+  const eff = now + state.syncOffset;
+  let idx = 0;
+  for (let i = 0; i < state.lyrics.length; i++) {
+    if (eff >= state.lyrics[i][0]) idx = i; else break;
+  }
+  if (idx !== state.curIdx) {
+    state.curIdx = idx;
+    state.changeTime = nowMs / 1000;
+    const lineTxt = state.lyrics[idx] ? state.lyrics[idx][1] : state.title;
+    elSubtitle.textContent = "> " + lineTxt;
+    buildLyricGrid(lineTxt);
+  }
+
+  const th = getTheme();
+  const W = canvas.width, H = canvas.height;
+
+  if (bgCacheDirty) rebuildBgCache();
+  ctx.drawImage(bgCacheCanvas, 0, 0);
+
+  const tick = Math.floor(frame / 3);
+  ctx.font = `bold ${CH}px monospace`;
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+
+  const maxRainRow = Math.floor((H - 220) / CH);
+  const accHead = rgbStr(th.accent, 0.9);
+  const accTail = rgbStr(th.accent, 0.28);
+  for (let c = 0; c < COLS; c += 2) {
+    if (state.playing) {
+      rain[c][0] += rain[c][1];
+      if (rain[c][0] - rain[c][2] > maxRainRow) rain[c][0] = -Math.random() * 14;
+    }
+    const head = rain[c][0], trail = rain[c][2];
+    const r0 = Math.max(6, Math.floor(head - trail));
+    const r1 = Math.min(maxRainRow, Math.floor(head));
+    for (let r = r0; r <= r1; r++) {
+      if (quietSet.has(r * 1000 + c)) continue;
+      const d = head - r;
+      if (d >= 0 && d < trail) {
+        ctx.fillStyle = d < 1 ? accHead : accTail;
+        ctx.fillText(HEX_POOL[(c*7 + r*13 + tick) & 15], c * CW, r * CH);
+      }
+    }
+  }
+
+  const elapsed = (nowMs / 1000) - state.changeTime;
+  const rev = Math.min(1, elapsed / 0.34);
+  if (state.clarity) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W * (rev + 0.06), H);
+    ctx.clip();
+    ctx.globalAlpha = 0.32;
+    ctx.drawImage(maskCanvas, 0, 0);
+    ctx.restore();
+  }
+
+  const coreSolid = rgbStr(th.core, 0.96);
+  const coreMid   = rgbStr(th.core, 0.76);
+  for (let i = 0; i < coreCells.length; i++) {
+    const [c, r, a] = coreCells[i];
+    const nx = c / COLS;
+    if (nx > rev + 0.06) continue;
+    const ch = CODE_POOL[(c * 11 + r * 17 + tick) % CODE_POOL.length];
+    if ((nx > rev - 0.05 && rev < 1) || (a > 215 && ((c*3 + r*5 + tick) % 6 === 0))) {
+      ctx.fillStyle = "#ffffff";
+    } else {
+      ctx.fillStyle = a > 180 ? coreSolid : coreMid;
+    }
+    ctx.fillText(ch, c * CW, r * CH);
+  }
+
+  const baseRow = Math.floor((H - 210) / CH);
+  ctx.fillStyle = accHead;
+  for (let c = 2; c < COLS - 2; c += 3) {
+    const wv = Math.abs(Math.sin(now * 4.5 + c * 0.22)) * Math.abs(Math.cos(now * 2.1 - c * 0.09));
+    const hb = state.playing ? Math.floor(1 + wv * 4) : 0;
+    for (let h = 0; h < hb; h++) {
+      ctx.fillText((c + h + tick) % 2 === 0 ? "1" : "0", c * CW, (baseRow - h) * CH);
+    }
+  }
+}
+requestAnimationFrame(drawLoop);
+</script>
+</body>
+</html>

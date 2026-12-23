@@ -1,0 +1,23 @@
+============================================================
+CYBERDECK LYRICS ANDROID v4.2 FAST — PANDUAN BUILD APK GITHUB
+============================================================
+
+PENINGKATAN KECEPATAN v4.2:
+- Ketuk video di 'BUKA YT' langsung tertangkap seketika (0 ms) tanpa tunggu
+  halaman video terbuka dan otomatis buang link Mix (&list=RD...).
+- Buffer audio YouTube diatur ringan (suggestedQuality: small) agar suara
+  langsung keluar dalam ~1 detik.
+- Pencarian YouTube membaca potong awal (3-5x lebih cepat) + cache hasil.
+- Metadata & lirik diambil paralel dan disimpan di cache HP (<10ms saat diputar ulang).
+- Foto wallpaper di-cache offscreen + render 30fps agar layar HP super mulus.
+- Background Play aktif saat layar HP dimatikan (Foreground Media Service + WakeLock).
+
+LANGKAH MEMBUAT APK LEWAT GITHUB (100% GRATIS):
+1. Ekstrak CyberDeck_Android_APK_Project_v4.2_FAST.zip ke satu folder.
+2. Buat repository baru di https://github.com -> klik 'uploading an existing file'.
+3. Seret SEMUA isi folder hasil ekstrak ke GitHub (pastikan folder '.github',
+   'app', 'build.gradle', 'settings.gradle', 'gradle.properties' ikut masuk).
+4. Klik 'Commit changes' -> buka tab 'Actions' -> tunggu ~2 menit sampai hijau.
+5. Klik hasil build -> gulir ke 'Artifacts' -> unduh 'CyberDeck-Lyrics-v4.2-APK'.
+6. Ekstrak file zip artifact tersebut untuk mendapatkan 'CyberDeck-Lyrics-v4.2.apk',
+   pindahkan ke HP Android, lalu ketuk untuk menginstal seperti aplikasi biasa.
